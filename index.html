@@ -58,8 +58,8 @@
     </div>
     <div class="panel-admin-gatillo" onclick="solicitarAccesoAdmin()">• PANEL ADMIN ACCESIBILIDAD •</div>
     
-    <!-- Marca de versión 1.3.6 actualizada para el control de subida -->
-    <div class="version-marca">v.1.3.6</div>
+    <!-- Marca de versión 1.3.7 actualizada para el control de subida -->
+    <div class="version-marca">v.1.3.7</div>
     
     <div id="modalAdmin" class="modal-admin">
         <h2 style="font-size:2rem; text-align:center; margin-bottom:15px; color:#FFD700; text-transform:uppercase;">Panel de Titanio (Córdoba)</h2>
@@ -74,14 +74,7 @@
         <button class="btn-admin-accion" style="background:#111; color:#AAA; border:1px solid #444; margin-top:20px;" onclick="cerrarAdmin()">VOLVER AL MENÚ PRINCIPAL</button>
     </div>
     
-    <div id="popupNuevaCaja" class="popup-box">
-        <p>¿Iniciás caja nueva?</p>
-        <div class="popup-botones">
-            <button class="btn-popup" style="background:#34C759;" onclick="procesarNuevaCaja(true)">SÍ</button>
-            <button class="btn-popup" style="background:#FF3B30;" onclick="procesarNuevaCaja(false)">NO</button>
-        </div>
-    </div>
-    <script>
+        <script>
         const SUPABASE_URL = "https://ztcrgkmasdctmkmstinv.supabase.co";
         const SUPABASE_KEY = "sb_publishable_PvqWAA63g4M8W4ak61x0ow_EDc_CSTi";
         let estadoApp = { tomaActual: 1, tomadoHoy: false, ultimaFechaToma: "", emailAlerta: "" };
@@ -121,29 +114,22 @@
             
             if (estadoApp.ultimaFechaToma !== diaBioActual && estadoApp.tomadoHoy) { 
                 if (estadoApp.tomaActual === 30) {
-                    setTimeout(() => { document.getElementById('popupNuevaCaja').style.display = 'block'; }, 500);
-                }
-                estadoApp.tomadoHoy = false; 
-                guardarSistema(); 
-            } else if (estadoApp.ultimaFechaToma !== diaBioActual && !estadoApp.tomadoHoy) {
-                if (estadoApp.tomaActual === 30) {
-                    setTimeout(() => { document.getElementById('popupNuevaCaja').style.display = 'block'; }, 500);
+                    await procesarNuevaCaja(true);
                 } else {
-                    // BLINDAJE v1.3.4: Solo se escribe la incidencia de forma estricta entre las 00:00 y las 03:59 AM
-                    // y únicamente si la base de datos confirma que el casillero web sigue libre de tomas.
-                    if (horaActual >= 0 && horaActual < 4) {
-                        const yaTomado = await chequearSiExisteTomadoEnNube(estadoApp.tomaActual);
-                        if (!yaTomado) { 
-                            await enviarIncidenciaANube(); 
-                        }
-                        // Forzar el salto de fecha biológica solo en el cierre definitivo de la madrugada
-                        estadoApp.ultimaFechaToma = diaBioActual;
-                        guardarSistema();
+                    estadoApp.tomadoHoy = false; 
+                    guardarSistema(); 
+                }
+            } else if (estadoApp.ultimaFechaToma !== diaBioActual && !estadoApp.tomadoHoy) {
+                if (horaActual >= 0 && horaActual < 4 && estadoApp.tomaActual < 30) {
+                    const yaTomado = await chequearSiExisteTomadoEnNube(estadoApp.tomaActual);
+                    if (!yaTomado) { 
+                        await enviarIncidenciaANube(); 
                     }
+                    estadoApp.ultimaFechaToma = diaBioActual;
+                    guardarSistema();
                 }
             }
         }
-        
         async function chequearSiExisteTomadoEnNube(numToma) {
             try {
                 const res = await fetch(`${SUPABASE_URL}/rest/v1/tomas?numero_toma=eq.${numToma}&estado=eq.TOMADO`, {
@@ -206,6 +192,7 @@
                             } else { 
                                 estadoApp.tomaActual = ult.numero_toma;
                                 if (ult.numero_toma < 30) { estadoApp.tomaActual = ult.numero_toma + 1; }
+                                else { await procesarNuevaCaja(true); return; }
                                 estadoApp.tomadoHoy = false; 
                             }
                         } else if (ult.estado.startsWith("INCIDENCIA")) {
@@ -298,8 +285,7 @@
         function ejecutarToma() { if (!estadoApp.tomadoHoy) { estadoApp.tomadoHoy = true; estadoApp.ultimaFechaToma = obtenerDiaBiologico(); guardarSistema(); enviarDatosASupabase(); } }
         
         async function procesarNuevaCaja(a) { 
-            document.getElementById('popupNuevaCaja').style.display = 'none'; 
-            if (a) { 
+             if (a) { 
                 estadoApp.tomaActual = 1; 
                 estadoApp.tomadoHoy = false; 
                 estadoApp.ultimaFechaToma = ""; 
