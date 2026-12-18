@@ -203,21 +203,21 @@
                             estadoApp.tomaActual = ult.numero_toma;
                             estadoApp.tomadoHoy = false; 
                         }
-                    } else {
-                        document.getElementById('fechaFinCajaContenedor').innerText = "📅 FIN DE CAJA: JUEVES 14 DE ENERO";
+                    } else 
+                        document.getElementById('fechaFinCajaContenedor').innerText = "📅 FIN DE CAJA: SABADO 16 DE ENERO";
                     }
                 }
             } catch (e) {
-                document.getElementById('fechaFinCajaContenedor').innerText = "📅 FIN DE CAJA: JUEVES 14 DE ENERO";
+                document.getElementById('fechaFinCajaContenedor').innerText = "📅 FIN DE CAJA: SABADO 16 DE ENERO";
             }
         }
         
         function actualizarCalculoFechaFinCaja(numTomaActual, fechaRegistroISO) {
             try {
                 // SOLUCIÓN DEFINITIVA v1.3.5: Texto fijo e inmutable MODIFICAR ESTOS 2 RENGLONES
-                document.getElementById('fechaFinCajaContenedor').innerText = "⏳ FIN DE CAJA: JUEVES 14 de Enero";
+                document.getElementById('fechaFinCajaContenedor').innerText = "⏳ FIN DE CAJA: SABADO 16 de Enero";
             } catch(e) {
-                document.getElementById('fechaFinCajaContenedor').innerText = "⏳ FIN DE CAJA: Jueves 14 de Enero";
+                document.getElementById('fechaFinCajaContenedor').innerText = "⏳ FIN DE CAJA: SABADO 16 de Enero";
             }
         }
    
